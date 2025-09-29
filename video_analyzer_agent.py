@@ -41,8 +41,10 @@ def check_session_timeout():
     st.session_state.last_activity = time.time()
 
 # ----------------- Video Processing ----------------- #
+import whisper
+
 def process_video(file):
-    """Convert video to text transcription (placeholder)"""
+    """Convert video to text transcription using Whisper"""
     try:
         if st.session_state.uploaded_video_name == file.name and st.session_state.video_text:
             return True
@@ -50,9 +52,11 @@ def process_video(file):
         with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as temp_video:
             temp_video.write(file.read())
 
-        # --------- Placeholder: Video transcription ---------
-        transcription = f"Transcription of video {file.name} goes here."
-        # ----------------------------------------------------
+        # --------- Whisper Transcription ---------
+        model = whisper.load_model("base")  # base/medium/large choose 
+        result = model.transcribe(temp_video.name)
+        transcription = result["text"]
+        # -----------------------------------------
 
         st.session_state.video_text = transcription
         st.session_state.uploaded_video_name = file.name
@@ -64,6 +68,7 @@ def process_video(file):
     finally:
         if 'temp_video' in locals():
             os.unlink(temp_video.name)
+
 
 # ----------------- HuggingFace LLM ----------------- #
 def initialize_agent_chain():
